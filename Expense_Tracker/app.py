@@ -2,189 +2,370 @@ import streamlit as st
 import pandas as pd
 import sqlite3
 
+from streamlit_option_menu import option_menu
+from prediction import predict_expense
+
 from database import (
     create_database,
     insert_expense
 )
 
-from prediction import predict_expense
+
+# =====================
+# PAGE SETTINGS
+# =====================
+
+st.set_page_config(
+    page_title="Smart Expense Tracker",
+    layout="wide",
+    initial_sidebar_state="expanded"
+)
 
 
-# Create Database
 create_database()
 
 
-# Page Setting
-st.set_page_config(
-    page_title="Smart Expense Tracker",
-    layout="wide"
-)
+# =====================
+# THEME CSS
+# =====================
 
 
-st.markdown(
-    """
-    <h1 style='text-align:center; color:#1E3A8A;'>
-    💰 Smart Expense Tracker
-    </h1>
-
-    <h4 style='text-align:center; color:gray;'>
-    Python | SQL | Machine Learning | Power BI
-    </h4>
-
-    <hr>
-    """,
-    unsafe_allow_html=True
-)
-
-
-st.sidebar.markdown(
-    """
-    <h2 style='color:#1E3A8A;'>
-    💵 Expense App
-    </h2>
-    """,
-    unsafe_allow_html=True
-)
-
-
-menu = st.sidebar.radio(
-
-    "Navigation",
-
-    [
-        "➕ Add Expense",
-        "📊 Analysis",
-        "⚠ Budget Alert",
-        "🤖 Prediction"
-    ]
-
-)
 st.markdown(
 """
 <style>
 
 
-[data-testid="stSidebar"] {
+/* MAIN BACKGROUND */
+.stApp{
 
-    background-color: #E8F0FE;
-
-}
-
-
-[data-testid="stSidebar"] label {
-
-    font-size:18px;
+background:#F8FAFC;
 
 }
 
 
-.stButton button {
+/* SIDEBAR */
+[data-testid="stSidebar"]{
 
-    background-color:#2563EB;
-    color:white;
-    border-radius:10px;
-    height:45px;
-    width:200px;
+background:#0F172A;
 
 }
 
 
-div[data-testid="stMetric"] {
+/* SIDEBAR TEXT */
+[data-testid="stSidebar"] *{
 
-    background-color:white;
-    padding:20px;
-    border-radius:15px;
-    box-shadow:0px 4px 10px #ddd;
+color:white;
+
+}
+
+
+/* REMOVE DEFAULT MENU BOX */
+.nav-link{
+
+background:transparent !important;
+
+}
+
+
+/* HEADINGS */
+h1,h2,h3{
+
+color:#0F172A;
+
+font-weight:bold;
+
+}
+
+
+/* BUTTON DESIGN */
+.stButton button{
+
+background:#2563EB;
+
+color:white !important;
+
+border:none;
+
+border-radius:12px;
+
+height:45px;
+
+font-size:16px;
+
+font-weight:bold;
+
+}
+
+
+/* BUTTON HOVER */
+.stButton button:hover{
+
+background:#1D4ED8;
+
+}
+
+
+/* METRIC CARDS */
+div[data-testid="stMetric"]{
+
+background:white;
+
+padding:25px;
+
+border-radius:18px;
+
+box-shadow:
+0px 5px 20px #CBD5E1;
+
+}
+
+
+/* ALERT BOX */
+div[data-testid="stAlert"]{
+
+border-radius:15px;
+
+}
+
+
+/* TABLE */
+[data-testid="stDataFrame"]{
+
+border-radius:15px;
 
 }
 
 
 </style>
+""",
+unsafe_allow_html=True
+)
+
+
+
+# =====================
+# SIDEBAR MENU
+# =====================
+
+
+with st.sidebar:
+
+
+    st.markdown(
+    """
+    <h2 style='text-align:center;color:white;'>
+    💰 EXPENSE TRACKER
+    </h2>
+
+    <p style='text-align:center;color:#CBD5E1;'>
+    Smart Finance Manager
+    </p>
+
+    <hr>
+    """,
+    unsafe_allow_html=True
+    )
+
+
+
+    menu = option_menu(
+
+
+        menu_title=None,
+
+
+        options=[
+
+            "Add Expense",
+            "Analysis",
+            "Budget Alert",
+            "Prediction"
+
+        ],
+
+
+
+        icons=[
+
+            "plus-circle",
+            "bar-chart",
+            "wallet",
+            "robot"
+
+        ],
+
+
+
+        default_index=0,
+
+
+
+        styles={
+
+
+        "container":{
+
+        "padding":"5px",
+        "background-color":"#0F172A"
+
+        },
+
+
+        "icon":{
+
+        "color":"#38BDF8",
+        "font-size":"20px"
+
+        },
+
+
+        "nav-link":{
+
+        "font-size":"16px",
+        "color":"white",
+        "margin":"8px",
+        "border-radius":"12px",
+        "padding":"12px"
+
+        },
+
+
+        "nav-link-selected":{
+
+        "background-color":"#2563EB",
+        "font-weight":"bold"
+
+        }
+
+
+        }
+
+
+    )
+
+
+
+    st.markdown(
+    """
+    <hr>
+
+    <p style='text-align:center;color:#CBD5E1;'>
+    🚀 Python | SQL | ML | Power BI
+    </p>
+
+    """,
+    unsafe_allow_html=True
+    )
+
+
+
+# =====================
+# MAIN TITLE
+# =====================
+
+
+st.markdown(
+"""
+<h1 style='text-align:center'>
+💰 Smart Expense Tracker
+</h1>
+
+<h4 style='text-align:center;color:gray'>
+Python | SQL | Machine Learning | Power BI
+</h4>
+
+<hr>
 
 """,
 unsafe_allow_html=True
 )
 
-# =========================
+
+
+# =====================
 # ADD EXPENSE
-# =========================
+# =====================
 
 
-if menu == "➕ Add Expense":
+if menu=="Add Expense":
 
 
-    st.header("➕ Add New Expense")
-
-
-    date = st.date_input(
-        "Select Date"
+    st.header(
+        "➕ Add New Expense"
     )
 
 
-    category = st.selectbox(
-
-        "Select Category",
-
-        [
-            "Food",
-            "Travel",
-            "Shopping",
-            "Bills",
-            "Medical",
-            "Education",
-            "Entertainment"
-        ]
-
+    date=st.date_input(
+        "Date"
     )
 
 
-    amount = st.number_input(
+    category=st.selectbox(
 
-        "Enter Amount ₹",
+    "Category",
 
-        min_value=0
+    [
+    "Food",
+    "Travel",
+    "Shopping",
+    "Bills",
+    "Medical",
+    "Education",
+    "Entertainment"
+    ]
 
     )
 
 
-    payment = st.selectbox(
+    amount=st.number_input(
 
-        "Payment Mode",
+    "Amount ₹",
 
-        [
-            "Cash",
-            "UPI",
-            "Card"
-        ]
+    min_value=0
 
     )
 
 
-    if st.button("Save Expense"):
+    payment=st.selectbox(
+
+    "Payment Mode",
+
+    [
+    "Cash",
+    "UPI",
+    "Card"
+    ]
+
+    )
+
+
+    if st.button(
+        "Save Expense"
+    ):
 
 
         insert_expense(
 
-            str(date),
-            category,
-            amount,
-            payment
+        str(date),
+        category,
+        amount,
+        payment
 
         )
 
 
         st.success(
-            "✅ Expense Added Successfully"
+            "Expense Added Successfully ✅"
         )
 
 
 
-# =========================
+# =====================
 # ANALYSIS
-# =========================
+# =====================
 
 
-elif menu == "📊 Analysis":
+elif menu=="Analysis":
 
 
     st.header(
@@ -192,16 +373,16 @@ elif menu == "📊 Analysis":
     )
 
 
-    conn = sqlite3.connect(
+    conn=sqlite3.connect(
         "expense.db"
     )
 
 
-    df = pd.read_sql(
+    df=pd.read_sql(
 
-        "SELECT * FROM expenses",
+    "SELECT * FROM expenses",
 
-        conn
+    conn
 
     )
 
@@ -210,141 +391,107 @@ elif menu == "📊 Analysis":
 
 
 
-    if len(df) == 0:
+    if len(df)==0:
 
 
         st.warning(
-            "No expense data available"
+            "No Data Available"
         )
 
 
     else:
 
 
-        st.dataframe(df)
-
-
-
-        total = df["amount"].sum()
-
-
-        average = df["amount"].mean()
-
-
-        transactions = len(df)
-
-
-
-        col1, col2, col3 = st.columns(3)
-
+        col1,col2,col3=st.columns(3)
 
 
         col1.metric(
 
-            "Total Expense",
+        "Total Expense",
 
-            f"₹ {total}"
+        f"₹ {df['amount'].sum()}"
 
         )
 
 
         col2.metric(
 
-            "Average Expense",
+        "Average Expense",
 
-            f"₹ {round(average,2)}"
+        f"₹ {round(df['amount'].mean(),2)}"
 
         )
 
 
         col3.metric(
 
-            "Transactions",
+        "Transactions",
 
-            transactions
-
-        )
-
-
-
-        st.subheader(
-            "Category Wise Expense"
-        )
-
-
-        category_data = df.groupby(
-
-            "category"
-
-        )["amount"].sum()
-
-
-
-        st.bar_chart(
-
-            category_data
+        len(df)
 
         )
 
 
 
         st.subheader(
-            "Payment Mode Analysis"
+            "Expense Records"
         )
 
 
-        payment_data = df.groupby(
+        st.dataframe(df)
 
-            "payment_mode"
+
+
+        st.subheader(
+            "Category Spending"
+        )
+
+
+        chart=df.groupby(
+
+        "category"
 
         )["amount"].sum()
 
 
 
-        st.bar_chart(
-
-            payment_data
-
-        )
+        st.bar_chart(chart)
 
 
 
-# =========================
+# =====================
 # BUDGET ALERT
-# =========================
+# =====================
 
 
-elif menu == "⚠ Budget Alert":
 
+elif menu=="Budget Alert":
 
 
     st.header(
-        "⚠ Budget Management"
+        "⚠ Budget Alert"
     )
 
 
-    budget = st.number_input(
+    budget=st.number_input(
 
-        "Enter Monthly Budget ₹",
+    "Monthly Budget ₹",
 
-        min_value=0
+    min_value=0
 
     )
 
 
-
-    conn = sqlite3.connect(
-
+    conn=sqlite3.connect(
         "expense.db"
-
     )
 
 
-    df = pd.read_sql(
+    df=pd.read_sql(
 
-        "SELECT * FROM expenses",
+    "SELECT * FROM expenses",
 
-        conn
+    conn
 
     )
 
@@ -353,82 +500,65 @@ elif menu == "⚠ Budget Alert":
 
 
 
+    if st.button(
+        "Check Budget"
+    ):
+
+
+        total=df["amount"].sum()
+
+
+        if total>budget:
+
+
+            st.error(
+
+            f"⚠ Budget exceeded by ₹{total-budget}"
+
+            )
+
+
+        else:
+
+
+            st.success(
+
+            "You are within budget ✅"
+
+            )
+
+
+
     if len(df)>0:
 
 
-        total = df["amount"].sum()
+        high=df.groupby(
 
-
-
-        if st.button(
-            "Check Budget"
-        ):
-
-
-            if total > budget:
-
-
-                st.error(
-
-                    f"⚠ Budget Exceeded by ₹{total-budget}"
-
-                )
-
-
-            else:
-
-
-                st.success(
-
-                    "✅ You are within your budget"
-
-                )
-
-
-
-        highest = df.groupby(
-
-            "category"
+        "category"
 
         )["amount"].sum().idxmax()
 
 
-
         st.info(
 
-            f"💡 Highest Spending Category: {highest}"
+        f"💡 Highest Spending Category: {high}"
 
         )
 
 
 
-    else:
-
-
-        st.warning(
-
-            "No expense data found"
-
-        )
+# =====================
+# AI PREDICTION
+# =====================
 
 
 
-# =========================
-# ML PREDICTION
-# =========================
-
-
-
-elif menu == "🤖 Prediction":
-
+elif menu=="Prediction":
 
 
     st.header(
-
         "🤖 AI Expense Prediction"
-
     )
-
 
 
     if st.button(
@@ -438,13 +568,11 @@ elif menu == "🤖 Prediction":
     ):
 
 
-
-        result = predict_expense()
-
+        result=predict_expense()
 
 
         st.success(
 
-            f"Expected Next Month Expense: ₹ {result}"
+        f"Expected Next Month Expense: ₹ {result}"
 
         )

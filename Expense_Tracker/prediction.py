@@ -15,9 +15,9 @@ def predict_expense():
     conn.close()
 
 
-    if len(df) < 5:
+    if len(df) < 2:
 
-        return "Need more expense data"
+        return "Add minimum 2 expenses"
 
 
     df["date"] = pd.to_datetime(
@@ -26,8 +26,15 @@ def predict_expense():
 
 
     monthly = df.groupby(
+
         df["date"].dt.month
+
     )["amount"].sum()
+
+
+    if len(monthly) < 2:
+
+        return monthly.sum()
 
 
     X = monthly.index.values.reshape(-1,1)
@@ -40,14 +47,19 @@ def predict_expense():
     model.fit(X,y)
 
 
-    next_month = [
-        [max(monthly.index)+1]
-    ]
+    next_month = [[
+
+        max(monthly.index)+1
+
+    ]]
 
 
-    result = model.predict(
+    prediction = model.predict(
         next_month
     )
 
 
-    return round(result[0],2)
+    return round(
+        prediction[0],
+        2
+    )
