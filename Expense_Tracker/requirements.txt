@@ -1,0 +1,12 @@
+streamlit
+streamlit-option-menu
+pandas
+numpy
+matplotlib
+scikit-learn
+plotly
+openpyxl
+
+
+install the required packages using the following command:
+py -m pip install -r requirements.txt

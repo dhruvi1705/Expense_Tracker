@@ -22,7 +22,6 @@ def create_database():
     conn.close()
 
 
-
 def insert_expense(date, category, amount, payment):
 
     conn = sqlite3.connect("expense.db")
@@ -35,7 +34,7 @@ def insert_expense(date, category, amount, payment):
 
         VALUES (?,?,?,?)
         """,
-        (date, category, amount, payment)
+        (date, category, amount, payment),
     )
 
     conn.commit()
